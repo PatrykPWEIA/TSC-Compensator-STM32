@@ -2,16 +2,16 @@ close all;
 clear;
 clc;
 
-% ==========================================
-% 0. WYBÓR MIEJSCA ZAPISU DANYCH
-% ==========================================
+
+% WYBÓR MIEJSCA ZAPISU DANYCH
+
 wybierz_folder_oknem = true;  % true = okienko Windows, false = stała ścieżka poniżej
 folder_domyslny      = 'C:\Users\TwojaNazwa\Desktop\Praca_Inz\Wyniki_Simulink';
 nazwa_domyslna       = 'wyniki_symulacji_KMB.csv';
 
-% ==========================================
-% 1. PARAMETRY I URUCHOMIENIE SYMULACJI
-% ==========================================
+
+% 1. PARAMETRY I START
+
 t_sym = 42;
 
 disp('Trwa obliczanie symulacji...');
@@ -22,9 +22,9 @@ disp('Symulacja zakończona. Przetwarzanie danych...');
 bezpieczne_interp = @(t, y, tq, metoda) interp1( ...
     unique_time(t, y, 't'), unique_time(t, y, 'y'), tq, metoda, 'extrap');
 
-% ==========================================
+
 % 2. POBRANIE NAPIĘCIA I PRĄDU (u(t), i(t) ORAZ RMS)
-% ==========================================
+
 t_U   = out.U.Time;
 U_raw = squeeze(out.U.Data);
 
@@ -47,9 +47,9 @@ else
     i_t    = I_rms .* sqrt(2) .* sin(2*pi*50*t_inst);
 end
 
-% ==========================================
+
 % 3. POBRANIE MOCY, COS_PHI, TRIAKÓW, THD I CIEPŁA
-% ==========================================
+
 t_P   = out.P.Time;   P_dat = abs(squeeze(out.P.Data));
 t_Q   = out.Q.Time;   Q_raw = squeeze(out.Q.Data);
 Q_abs = abs(Q_raw);   % Moc bierna zawsze na plusie (|Q|) do wykresów i porównania z STM32
@@ -83,9 +83,9 @@ THD_dat = min(max(THD_dat, 0), 19.5);
 t_cieplo   = out.cieplo.Time;
 cieplo_dat = squeeze(out.cieplo.Data);
 
-% ==========================================
-% 4. ZAPIS DANYCH DO PLIKÓW CSV (W WYBRANYM FOLDERZE)
-% ==========================================
+
+% 4. ZAPIS DANYCH DO PLIKÓW CSV 
+
 if wybierz_folder_oknem
     [plik, sciezka] = uiputfile('*.csv', 'Wybierz folder i nazwę pliku CSV', nazwa_domyslna);
     if isequal(plik, 0)
@@ -133,9 +133,9 @@ xlabel('Czas t [s]');
 ylabel('Energia [mWh, mvarh]');
 title('Przyrost energii czynnej E_p oraz biernej E_q (symulacja)');
 legend('Energia czynna E_p [mWh]', 'Energia bierna E_q [mvarh]', 'Location', 'southoutside', 'Orientation', 'horizontal');
-% ==========================================
-% 5. GENEROWANIE WYKRESÓW CZASOWYCH
-% ==========================================
+
+% 5. GENEROWANIE WYKRESÓW 
+
 
 % --- FIGURA 1: Napięcie i Prąd (Wartości skuteczne RMS) ---
 figure('Name', 'Wartości Skuteczne U_RMS i I_RMS', 'NumberTitle', 'off', 'Color', 'w');
@@ -220,9 +220,9 @@ plot(t_cieplo, cieplo_dat, 'r', 'LineWidth', 1.2); grid on;
 title('Wydzielone Ciepło (Energia)'); xlabel('Czas [s]'); ylabel('Energia [J]');
 xlim([0 t_sym]);
 
-% ==========================================
-% 6. ANALIZA FFT PRĄDU I WYZNACZENIE THD Z DEFINICJI (h = 1..40)
-% ==========================================
+
+% 6. ANALIZA FFT PRĄDU I WYZNACZENIE THD 
+
 f1          = 50;      % Częstotliwość podstawowa sieci [Hz]
 N_cyc       = 10;      % Dokładna liczba pełnych okresów (10 okresów = 0.2 s)
 Fs_fft      = 10000;   % Częstotliwość próbkowania do FFT [Hz]
@@ -284,9 +284,9 @@ xlim([1.5 25.5]);
 drawnow;
 disp('Wykresy i pliki CSV wygenerowane pomyślnie!');
 
-% ==========================================
-% FUNKCJE POMOCNICZE (zawsze na samym dole pliku .m)
-% ==========================================
+
+% FUNKCJE POMOCNICZE 
+
 function out_vec = unique_time(t, y, mode)
     [tu, idx] = unique(t(:), 'last');
     y_col = y(:);
