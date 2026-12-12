@@ -50,9 +50,9 @@ UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 
-// ============================================================================
+
 // 1. POLARYZACJA PRZEKAŹNIKÓW I TRIAKÓW
-// ============================================================================
+
 // Moduł przekaźników 5V Active LOW sterowany w trybie Open-Drain (PC2, PC3)
 #define RELAY_ACTIVE_LOW  1
 
@@ -67,9 +67,9 @@ UART_HandleTypeDef huart2;
 #define TRIAC_ON   GPIO_PIN_SET
 #define TRIAC_OFF  GPIO_PIN_RESET
 
-// ============================================================================
-// 2. PRÓBKOWANIE SYNCHRONICZNE NA HAL_GetTick() (1 kHz = 20 próbek / okres 50 Hz)
-// ============================================================================
+
+// 2. PRÓBKOWANIE SYNCHRONICZNE (1 kHz = 20 próbek / okres 50 Hz)
+
 #define SAMPLES_PER_PERIOD     20U           // 20 ms przy T_s = 1 ms (f_s = 1 kHz)
 #define QUARTER_PERIOD_SAMPLES 5U            // T/4 = 5 ms (przesunięcie 90 deg dla Q)
 #define SAMPLES_COUNT          40U           // 2 pełne okresy sieci = dokładnie 40 ms
@@ -103,21 +103,21 @@ UART_HandleTypeDef huart2;
 #define P_IDLE_OFF      0.60f  // Brak aktywnego obciążenia (P < 0.6 W) -> natychmiast k = 0
 
 
-// Progi odcięcia szumu na biegu jałowym (dla czystego cos_phi i THD_I)
+// Progi odcięcia szumu na biegu jałowym 
 #define S_MIN_COSPHI    0.50f                // Poniżej 0.50 VA cos_phi = 1.0 (brak obciążenia)
 #define I1_MIN_THD      0.06f                // Poniżej 60 mA THD_I = 0% (szum kwantyzacji ACS712)
 
-// ============================================================================
+
 // KALIBRACJA TORÓW POMIAROWYCH
-// ============================================================================
+
 float U_SCALE        = 560.0f;               // Skalibrowane pod ~24.4 V RMS z multimetru
 float I_SCALE        = 5.4054f;              // ACS712-05B: 1 / 0.185 V/A = 5.4054 A/V
 float CURRENT_SIGN   = 1.0f;                 // 1.0f lub -1.0f (P_active przy silnikach > 0)
 float PQ_EMA_ALPHA   = 0.50f;                // Wygładzanie wykładnicze P i Q
 
-// ============================================================================
-// 3. ZMIENNE GLOBALNE DO WYKRESÓW W STM32CUBEMONITOR
-// ============================================================================
+
+// 3. ZMIENNE GLOBALNE DO WYKRESÓW 
+
 // A) Wielkości Z KOMPENSATOREM (rzeczywiste, mierzone z PA0 i PA1)
 float U_rms      = 0.0f;  // Napięcie skuteczne sieci [V]
 float I_rms      = 0.0f;  // Prąd skuteczny sieci Z KOMPENSATOREM [A]
@@ -142,7 +142,7 @@ uint8_t motor_1_state     = 0; // Stan przekaźnika Silnika 1 (tylko sekwencja t
 uint8_t motor_2_state     = 0; // Stan przekaźnika Silnika 2 (tylko sekwencja testowa)
 
 // D) Jakość zasilania (rzeczywiste THD prądu z DFT) i rzeczywista energia
-float THD_I                 = 0.0f;  // Rzeczywiste THD prądu [%] (tw. Parsevala)
+float THD_I                 = 0.0f;  // Rzeczywiste THD prądu [%] 
 float Active_Energy_Wh      = 0.0f;  // Rzeczywista energia czynna [Wh]
 float Reactive_Energy_Varh  = 0.0f;  // Rzeczywista energia bierna [varh]
 uint32_t last_energy_tick   = 0;
@@ -153,9 +153,9 @@ uint16_t adc_u_min      = 4095, adc_u_max = 0;
 uint16_t adc_i_min      = 4095, adc_i_max = 0;
 uint8_t  system_stopped = 0;
 
-// ============================================================================
+
 // 4. BUFORY PRÓBKOWANIA I ZEGARY SYSTEMOWE
-// ============================================================================
+
 static uint16_t u_buf[SAMPLES_COUNT];
 static uint16_t i_buf[SAMPLES_COUNT];
 static float    cos_lut[SAMPLES_PER_PERIOD];
@@ -421,10 +421,9 @@ static void Compute_Power_Parameters(void)
     meas_counter++;
 }
 
-/* ============================================================================
- * AUTONOMICZNY REGULATOR MOCY BIERNEJ (k = 0..7, ZERO PRZEKOMPENSOWANIA)
- * Steruje wyłącznie na podstawie zmierzonego U_rms, Q_reactive oraz Q_0
- * ============================================================================ */
+
+/* AUTONOMICZNY REGULATOR MOCY BIERNEJ (k = 0..7, ZERO PRZEKOMPENSOWANIA)
+ * Steruje wyłącznie na podstawie zmierzonego U_rms, Q_reactive oraz Q_0 */
 void Auto_Compensate_Reactive_Power(void)
 {
     if (!meas_ready || system_stopped || (settle_windows > 0U)) return;
@@ -563,9 +562,9 @@ int main(void)
   {
       uint32_t current_time = HAL_GetTick();
 
-      // ======================================================================
+     
       // 1. PRÓBKOWANIE SYNCHRONICZNE CO 1 ms (f_s = 1 kHz, okno 40 ms)
-      // ======================================================================
+    
       if ((current_time - last_sample_ms) >= 1U)
       {
           last_sample_ms = current_time;
@@ -585,12 +584,11 @@ int main(void)
           continue;
       }
 
-      // ======================================================================
       // 2. SEKWENCJA TESTOWA OBCIĄŻENIA (42 s * STEP_TIME_SCALE)
-      // ======================================================================
+    
       switch (motor_step)
       {
-          case 0: // 0..3s: oba wyłączone -> załącz SILNIK 1
+          case 0: // 0-3s: oba wyłączone -> załącz SILNIK 1
               if ((current_time - motor_timer) >= (3000U * STEP_TIME_SCALE))
               {
                   HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_ON);
@@ -603,7 +601,7 @@ int main(void)
               }
               break;
 
-          case 1: // 3..8s: Silnik 1 -> dołącz SILNIK 2 (oba)
+          case 1: // 3-8s: Silnik 1 -> dołącz SILNIK 2 (oba)
               if ((current_time - motor_timer) >= (5000U * STEP_TIME_SCALE))
               {
                   HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_ON);
@@ -616,7 +614,7 @@ int main(void)
               }
               break;
 
-          case 2: // 8..13s: oba -> wyłącz SILNIK 1 (zostaje Silnik 2)
+          case 2: // 8-13s: oba -> wyłącz SILNIK 1 (zostaje Silnik 2)
               if ((current_time - motor_timer) >= (5000U * STEP_TIME_SCALE))
               {
                   HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_OFF);
@@ -629,7 +627,7 @@ int main(void)
               }
               break;
 
-          case 3: // 13..18s: Silnik 2 -> wyłącz oba
+          case 3: // 13-18s: Silnik 2 -> wyłącz oba
               if ((current_time - motor_timer) >= (5000U * STEP_TIME_SCALE))
               {
                   HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_OFF);
@@ -642,7 +640,7 @@ int main(void)
               }
               break;
 
-          case 4: // 18..23s: postój -> załącz OBA naraz
+          case 4: // 18-23s: postój -> załącz OBA naraz
               if ((current_time - motor_timer) >= (5000U * STEP_TIME_SCALE))
               {
                   HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_ON);
@@ -655,7 +653,7 @@ int main(void)
               }
               break;
 
-          case 5: // 23..33s: oba -> wyłącz SILNIK 2 (zostaje Silnik 1)
+          case 5: // 23-33s: oba -> wyłącz SILNIK 2 (zostaje Silnik 1)
               if ((current_time - motor_timer) >= (10000U * STEP_TIME_SCALE))
               {
                   HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_ON);
@@ -668,7 +666,7 @@ int main(void)
               }
               break;
 
-          case 6: // 33..38s: Silnik 1 -> wyłącz oba
+          case 6: // 33-38s: Silnik 1 -> wyłącz oba
               if ((current_time - motor_timer) >= (5000U * STEP_TIME_SCALE))
               {
                   HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_OFF);
@@ -681,7 +679,7 @@ int main(void)
               }
               break;
 
-          case 7: // 38..42s: stan jałowy -> powrót do kroku 0
+          case 7: // 38-42s: stan jałowy -> powrót do kroku 0
               if ((current_time - motor_timer) >= (4000U * STEP_TIME_SCALE))
               {
                   completed_cycles++;
@@ -691,18 +689,18 @@ int main(void)
               break;
       }
 
-      // ======================================================================
+     
       // 3. AUTONOMICZNY REGULATOR CO 80 ms (k = 0..7, podtrzymanie 250 ms)
-      // ======================================================================
+     
       if ((current_time - compensator_timer) >= COMPENSATOR_PERIOD_MS)
       {
           compensator_timer = current_time;
           Auto_Compensate_Reactive_Power();
       }
 
-      // ======================================================================
+    
       // 4. WARUNEK STOP (aktywuj ENABLE_LOW_Q_STOP = 1 tylko bez pauz jałowych)
-      // ======================================================================
+   
       if (ENABLE_LOW_Q_STOP && meas_ready && (current_time > STOP_GRACE_MS) && (low_q_counter >= STOP_CONFIRM_COUNT))
       {
           HAL_GPIO_WritePin(RELAY_1_GPIO_Port, RELAY_1_Pin, RELAY_OFF);
